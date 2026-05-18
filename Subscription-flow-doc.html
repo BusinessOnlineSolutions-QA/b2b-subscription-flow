@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="public/favicon.png">
+<title>Subscription System – Process Flow Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:#f5f7fa;color:#333;line-height:1.6;overflow-x:hidden}
+.container{max-width:1500px;margin:0 auto;padding:24px}
+
+header{
+  background:linear-gradient(135deg,#0f2744 0%,#1a4080 50%,#1e5094 100%);
+  color:white;padding:36px 0;border-radius:14px;
+  margin-bottom:30px;box-shadow:0 4px 20px rgba(0,0,0,0.18)
+}
+.header-content{max-width:1200px;margin:0 auto;padding:0 32px}
+h1{font-size:2.1rem;margin-bottom:10px;font-weight:700;letter-spacing:-0.3px}
+.subtitle{font-size:1rem;opacity:.88;max-width:820px;line-height:1.65}
+.header-meta{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.version-badge{
+  display:inline-block;padding:4px 14px;
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+  border-radius:20px;font-size:0.8rem;letter-spacing:0.5px
+}
+.critical-badge{background:rgba(220,60,60,0.35);border-color:rgba(220,60,60,0.5)}
+
+/* ── TABS ── */
+.tab-nav{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+.tab-btn{
+  padding:10px 20px;border:2px solid #1a4080;border-radius:8px;
+  background:white;color:#1a4080;font-weight:600;font-size:0.9rem;
+  cursor:pointer;transition:all .2s ease
+}
+.tab-btn.active,.tab-btn:hover{background:#1a4080;color:white}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── LAYOUT ── */
+.two-col{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:32px}
+.col-left{flex:1;min-width:300px}
+.col-right{flex:2.2;min-width:340px}
+
+.card{background:white;border-radius:10px;padding:26px;box-shadow:0 3px 12px rgba(0,0,0,0.06);margin-bottom:24px}
+.card-blue{border-top:4px solid #1a4080}
+.card-green{border-top:4px solid #0a7146}
+.card-amber{border-top:4px solid #b54708}
+.card-purple{border-top:4px solid #6941c6}
+.card-red{border-top:4px solid #c0392b}
+
+h2{color:#0f2744;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #eaeaea;font-weight:600;font-size:1.18rem}
+h3{color:#1a4080;margin:18px 0 10px;font-weight:600;font-size:1rem}
+h4{color:#0f2744;margin-bottom:8px;font-weight:600;font-size:.95rem}
+p{margin-bottom:12px;font-size:.93rem}
+ul{padding-left:20px;margin-bottom:14px}
+li{margin-bottom:7px;font-size:.92rem}
+
+/* ── PATH CARDS ── */
+.path-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:16px 0}
+.path-card{padding:16px;border-radius:8px;border:2px solid #eaeaea}
+.path-card.pc-blue{border-color:#1a4080;background:#e8f0fe}
+.path-card.pc-green{border-color:#0a7146;background:#f0f9f4}
+.path-card.pc-purple{border-color:#6941c6;background:#f5f0ff}
+.path-card h4{margin-bottom:8px}
+
+/* ── STEP LIST ── */
+.step-list{list-style:none;padding:0;margin:14px 0}
+.step-list li{display:flex;align-items:flex-start;gap:14px;padding:13px 16px;background:#f8fafc;border-radius:8px;border:1px solid #eaeaea;margin-bottom:10px}
+.step-num{background:#1a4080;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.85rem;flex-shrink:0;margin-top:2px}
+.step-num.green{background:#0a7146}
+.step-num.amber{background:#b54708}
+.step-num.purple{background:#6941c6}
+.step-num.red{background:#c0392b}
+.step-content strong{display:block;margin-bottom:4px;color:#0f2744;font-size:.93rem}
+.step-content span{font-size:.87rem;color:#555}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.87rem}
+.data-table th,.data-table td{border:1px solid #dde;padding:10px 12px;text-align:left}
+.data-table th{background:#f2f6fc;color:#0f2744;font-weight:600}
+.data-table tr:nth-child(even){background:#f9fafc}
+.data-table td strong{color:#0f2744}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.8rem;font-weight:600}
+.badge-green{background:#e7f6ec;color:#0a7146}
+.badge-amber{background:#fef3e2;color:#b54708}
+.badge-blue{background:#e8f0fe;color:#1a4080}
+.badge-red{background:#fde8e8;color:#9b1c1c}
+.badge-purple{background:#f5f0ff;color:#6941c6}
+.badge-gray{background:#f1f1f1;color:#555}
+
+/* ── CALLOUTS ── */
+.note-box{background:#f0f7ff;border-left:4px solid #1a4080;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.warn-box{background:#fff7ed;border-left:4px solid #b54708;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.ok-box{background:#f0fdf4;border-left:4px solid #0a7146;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0;font-size:.9rem}
+.danger-box{background:#fde8e8;border-left:4px solid #c0392b;padding:14px 18px;margin:16px 0;border-radius:0 6px 6px 0;font-size:.9rem}
+
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.info-item{background:#f8fafc;border-top:3px solid #1a4080;border-radius:6px;padding:16px}
+.info-item h5{color:#0f2744;margin-bottom:6px;font-size:.88rem}
+.info-item p{font-size:.85rem;margin:0;color:#555}
+
+/* ── FLOW EXAMPLE BOX ── */
+.flow-example{background:#f8fafc;border:1px solid #dde;border-radius:8px;padding:16px;margin:14px 0}
+.flow-example-title{font-size:.85rem;font-weight:600;color:#0f2744;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.flow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
+.flow-pill{background:#1a4080;color:white;padding:5px 12px;border-radius:5px;font-weight:600;font-size:.82rem;white-space:nowrap}
+.flow-pill.green{background:#0a7146}
+.flow-pill.amber{background:#b54708}
+.flow-pill.purple{background:#6941c6}
+.flow-arrow{color:#aaa;font-size:1rem;font-weight:bold}
+.flow-note{font-size:.8rem;color:#666;font-style:italic}
+
+/* ── DIAGRAM ── */
+.diagram-container{
+  position:relative;margin:14px 0;border:2px solid #eaeaea;
+  border-radius:10px;background:#f8fafc;overflow:hidden;height:700px
+}
+.diagram-container.tall{height:900px}
+.diagram-wrapper{width:100%;height:100%;overflow:auto;padding:20px;display:flex;align-items:flex-start;justify-content:center;cursor:grab}
+.diagram-wrapper.grabbing{cursor:grabbing}
+.mermaid-output{min-height:100px;width:100%}
+.mermaid-output svg{transition:transform .1s ease;transform-origin:0 0;cursor:grab}
+.mermaid-loading{padding:40px;text-align:center;color:#888;font-size:.9rem}
+.diagram-controls{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:100}
+.control-btn{
+  background:white;border:2px solid #1a4080;color:#1a4080;
+  padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.85rem;
+  transition:all .2s;display:flex;align-items:center;gap:5px;
+  box-shadow:0 2px 6px rgba(0,0,0,.1)
+}
+.control-btn:hover{background:#1a4080;color:white}
+.zoom-controls{position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:100}
+.zoom-btn{
+  background:white;border:2px solid #0f2744;color:#0f2744;
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  font-weight:bold;font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,.1)
+}
+.zoom-btn:hover{background:#0f2744;color:white}
+.zoom-level{position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,.9);padding:4px 10px;border-radius:14px;font-size:.78rem;color:#0f2744;font-weight:600}
+
+/* ── STATUS TABLE ── */
+.status-table{width:100%;border-collapse:collapse;font-size:.87rem;margin:14px 0}
+.status-table th,.status-table td{border:1px solid #dde;padding:10px 12px;text-align:left}
+.status-table th{background:#1a4080;color:white;font-weight:600}
+.status-table tr:nth-child(even){background:#f9fafc}
+
+/* ── FULLSCREEN ── */
+#fullscreenOverlay{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:white;z-index:9999}
+#fullscreenOverlay.active{display:block}
+#fullscreenOverlay .diagram-container{position:absolute;top:0;left:0;width:100vw;height:100vh;border:none;border-radius:0;margin:0}
+#fullscreenOverlay .diagram-controls{position:fixed;top:18px;right:18px}
+#fullscreenOverlay .zoom-controls{position:fixed;bottom:18px;right:18px}
+.close-fullscreen{background:#ff6b6b!important;border-color:#ff6b6b!important;color:white!important}
+.close-fullscreen:hover{background:#ff3838!important}
+
+footer{text-align:center;margin-top:36px;padding:20px;color:#666;font-size:.85rem;border-top:1px solid #eaeaea}
+
+@media(max-width:900px){
+  .two-col{flex-direction:column}
+  .path-grid{grid-template-columns:1fr}
+  h1{font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="header-content">
+    <h1>Subscription System – Process Flow Documentation</h1>
+    <p class="subtitle">
+      Complete workflow covering Admin Feature activation, Subscription configuration and pricing,
+      Retailer assignment via Membership, Retailer-side service renewal, and Subscription Charge Report verification.
+    </p>
+    <div class="header-meta">
+      <span class="version-badge">Version 4.0</span>
+      <span class="version-badge critical-badge">Critical Module — Changes affect all retailers</span>
+    </div>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview')">System Overview</button>
+  <button class="tab-btn" onclick="showTab('feature')">Manage Feature (Admin)</button>
+  <button class="tab-btn" onclick="showTab('subscription')">Manage Subscription (Admin)</button>
+  <button class="tab-btn" onclick="showTab('retailer')">Retailer Assignment</button>
+  <button class="tab-btn" onclick="showTab('renew')">Renew Service (Retailer)</button>
+  <button class="tab-btn" onclick="showTab('report')">Charge Report</button>
+  <button class="tab-btn" onclick="showTab('fullflow')">Full Flow Diagram</button>
+</div>
+
+<!-- ═══════════════════════════════ TAB 1 — OVERVIEW ═══════════════════════════════ -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-blue">
+        <h2>How the Subscription System Works</h2>
+        <p>The subscription system is a multi-step configuration chain that begins with the Admin activating services and ends with the Retailer using those services. Every step must be completed in order — skipping any step will prevent the next one from working.</p>
+        <div class="path-grid" style="grid-template-columns:1fr">
+          <div class="path-card pc-blue">
+            <h4>Phase 1 — Admin Setup</h4>
+            <p style="font-size:.87rem">Admin activates features, links features to subscriptions, and sets billing charges (Monthly / Quarterly / Half-Yearly / Yearly).</p>
+            <span class="badge badge-blue">Admin Console</span>
+          </div>
+          <div class="path-card pc-green">
+            <h4>Phase 2 — Retailer Assignment</h4>
+            <p style="font-size:.87rem">Admin assigns the configured subscription to a Retailer via Membership → Manage Retailer. Services activate and the retailer's wallet is charged.</p>
+            <span class="badge badge-green">Membership Module</span>
+          </div>
+          <div class="path-card pc-purple">
+            <h4>Phase 3 — Retailer Self-Service</h4>
+            <p style="font-size:.87rem">Retailer manages their own service validity — viewing expiry dates, renewing expired services, and verifying billing through the Charge Report.</p>
+            <span class="badge badge-purple">Retailer Panel</span>
+          </div>
+        </div>
+        <div class="danger-box">
+          <strong>Critical:</strong> Any configuration change in this system directly impacts <strong>all retailers</strong> mapped to that subscription. Always verify retailer dependency before making changes.
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>High-Level Process Summary</h2>
+        <ul class="step-list">
+          <li>
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <strong>Activate Features — Manage Feature</strong>
+              <span>Admin activates required services (e.g. Flight, Travel, Bus). Only active services appear in the next step.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <strong>Link Features and Set Pricing — Manage Subscription</strong>
+              <span>Admin links activated features to subscription plans and sets Monthly / Quarterly / Half-Yearly / Yearly charges.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">3</div>
+            <div class="step-content">
+              <strong>Assign Subscription to Retailer — Membership</strong>
+              <span>Admin assigns the subscription to a specific retailer. Service activates and wallet is debited immediately.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num purple">4</div>
+            <div class="step-content">
+              <strong>Retailer Renews Services — Renew Service</strong>
+              <span>Retailer monitors expiry dates, extends active services, or renews expired ones from the Inactive list.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num purple">5</div>
+            <div class="step-content">
+              <strong>Verify Billing — Subscription Charge Report</strong>
+              <span>Retailer cross-verifies all deduction entries via Report → Subscription Charge Report and Wallet Ledger.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card card-blue">
+        <h2>First-Time Setup Rule</h2>
+        <div class="warn-box">
+          <strong>Mandatory Order for First-Time Setup:</strong><br>
+          You must complete steps in this exact sequence. If a service does not appear in Manage Subscription, it means it has not been activated in Manage Feature.
+        </div>
+        <div class="flow-example">
+          <div class="flow-example-title">Setup sequence</div>
+          <div class="flow-row">
+            <span class="flow-pill">Manage Feature</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">activate service</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-pill">Manage Subscription</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">link + price</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-pill green">Manage Retailer</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">assign</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-blue">
+        <h2>End-to-End Overview Diagram</h2>
+        <div class="diagram-container" id="diagramContainerOverview">
+          <div class="diagram-controls">
+            <button class="control-btn" onclick="openFullscreen('diagramOverview')">⛶ Full Screen</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('overview')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('overview')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('overview')">+</button>
+          </div>
+          <div class="zoom-level" id="zoomLevelOverview">100%</div>
+          <div class="diagram-wrapper" id="diagramWrapperOverview">
+            <div class="mermaid-output" id="diagramOverview"><div class="mermaid-loading">Rendering diagram…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Status Reference</h2>
+        <table class="status-table">
+          <thead><tr><th>Stage</th><th>Module</th><th>Actor</th><th>Next Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Feature Inactive</strong></td><td>Manage Feature</td><td>Admin</td><td>Activate the feature</td></tr>
+            <tr><td><strong>Feature Active</strong></td><td>Manage Feature</td><td>Admin</td><td>Link in Manage Subscription</td></tr>
+            <tr><td><strong>Feature Linked + Priced</strong></td><td>Manage Subscription</td><td>Admin</td><td>Assign to retailer</td></tr>
+            <tr><td><strong>Service Assigned</strong></td><td>Manage Retailer</td><td>Admin</td><td>Retailer can now use service</td></tr>
+            <tr><td><strong>Service Active</strong></td><td>Renew Service</td><td>Retailer</td><td>Monitor expiry, renew before expiry</td></tr>
+            <tr><td><strong>Service Expired</strong></td><td>Renew Service → Inactive</td><td>Retailer</td><td>Renew from Inactive list</td></tr>
+            <tr><td><strong>Charge Deducted</strong></td><td>Charge Report</td><td>Retailer</td><td>Verify DR entry and Transaction No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 2 — MANAGE FEATURE ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-feature">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-blue">
+        <h2>Manage Feature — Purpose</h2>
+        <p><strong>Admin Console → Manage Feature</strong> is the main hub of all services and features assigned to the admin. It is the <strong>first and mandatory step</strong> in the subscription configuration chain.</p>
+        <div class="note-box">
+          <strong>Key Rule:</strong> Only services that are <strong>Active</strong> here will be available to link and price in <strong>Admin Console → Manage Subscription</strong>. If a service is not visible there, return here and activate it first.
+        </div>
+        <div class="warn-box">
+          <strong>Deactivation Warning:</strong> Deactivating a service here impacts its availability downstream. If retailers are already using this service, deactivation will affect them immediately.
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Step-by-Step — Manage Feature</h2>
+        <ul class="step-list">
+          <li>
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <strong>Open Manage Feature</strong>
+              <span>Navigate to Admin Console → Manage Feature. All services assigned to this admin account are listed here, including both active and inactive ones.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <strong>Review the Service List</strong>
+              <span>Identify which services need to be activated. Every service available to the admin is visible here regardless of its current status.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">3</div>
+            <div class="step-content">
+              <strong>Activate Required Services</strong>
+              <span>Toggle a service from Inactive to Active. Activated services immediately become available in Manage Subscription for pricing.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">4</div>
+            <div class="step-content">
+              <strong>Verify Visibility in Manage Subscription</strong>
+              <span>Navigate to Admin Console → Manage Subscription and confirm the activated service now appears in the feature dropdown.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Example</h2>
+        <div class="flow-example">
+          <div class="flow-example-title">Example — activating Flight service</div>
+          <div class="flow-row">
+            <span class="flow-pill">Flight — Inactive</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">Admin toggles to Active</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-pill green">Flight — Active</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">Now visible in Manage Subscription</span>
+          </div>
+        </div>
+        <div class="flow-example">
+          <div class="flow-example-title">Example — deactivating Travel service</div>
+          <div class="flow-row">
+            <span class="flow-pill green">Travel — Active</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">Admin toggles to Inactive</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-pill amber">Travel — Inactive</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-note">Disappears from Manage Subscription</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-blue">
+        <h2>Manage Feature — Flow Diagram</h2>
+        <div class="diagram-container" id="diagramContainerFeature">
+          <div class="diagram-controls">
+            <button class="control-btn" onclick="openFullscreen('diagramFeature')">⛶ Full Screen</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('feature')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('feature')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('feature')">+</button>
+          </div>
+          <div class="zoom-level" id="zoomLevelFeature">100%</div>
+          <div class="diagram-wrapper" id="diagramWrapperFeature">
+            <div class="mermaid-output" id="diagramFeature"><div class="mermaid-loading">Rendering diagram…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Dependency Rule Summary</h2>
+        <table class="data-table">
+          <thead><tr><th>Scenario</th><th>Result in Manage Subscription</th></tr></thead>
+          <tbody>
+            <tr><td>Service <strong>Active</strong> in Manage Feature</td><td><span class="badge badge-green">Visible</span> — can be linked and priced</td></tr>
+            <tr><td>Service <strong>Inactive</strong> in Manage Feature</td><td><span class="badge badge-red">Not visible</span> — does not appear in dropdown</td></tr>
+            <tr><td>Service <strong>Deactivated</strong> after linking</td><td><span class="badge badge-amber">Impacts retailers</span> — linked feature becomes unavailable</td></tr>
+            <tr><td>Service never activated (first-time)</td><td><span class="badge badge-gray">Not available</span> — activate here first</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 3 — MANAGE SUBSCRIPTION ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-subscription">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-amber">
+        <h2>Manage Subscription — Purpose</h2>
+        <p><strong>Admin Console → Manage Subscription</strong> is one of the <strong>most critical control modules</strong> in the system. It governs service availability and subscription-based access for all retailers.</p>
+        <div class="danger-box">
+          <strong>Critical Warning:</strong> Any change here directly impacts retailer service access across the entire platform. Deactivating a subscription terminates services for <em>all retailers</em> mapped to it immediately.
+        </div>
+        <div class="note-box">
+          <strong>Prerequisite:</strong> Services must first be activated in <strong>Manage Feature</strong> before they appear here. If the feature dropdown is empty, return to Manage Feature and activate the required services.
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>Step-by-Step — Manage Subscription</h2>
+        <ul class="step-list">
+          <li>
+            <div class="step-num amber">1</div>
+            <div class="step-content">
+              <strong>View Subscription List</strong>
+              <span>All subscription plans the admin account is onboarded with are listed here, showing Subscription Name, Status (Active / Inactive), and linked features count.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num amber">2</div>
+            <div class="step-content">
+              <strong>Activate / Deactivate Subscription</strong>
+              <span>Admin can toggle the subscription status. Deactivating affects all retailers — verify retailer dependency before performing this action.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num amber">3</div>
+            <div class="step-content">
+              <strong>Click Link Feature</strong>
+              <span>Each subscription has a "Link Feature" option. For first-time setup, the linked feature list will be empty. Click "+ Link New Feature" from the top-right corner.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num amber">4</div>
+            <div class="step-content">
+              <strong>Select Feature and Set Pricing</strong>
+              <span>Choose a feature from the dropdown (only active features from Manage Feature appear here). Set billing charges for all four duration options.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num amber">5</div>
+            <div class="step-content">
+              <strong>Save and Verify</strong>
+              <span>After saving, the linked feature appears under the subscription. Admin can edit pricing, deactivate individual features, or review linked services from here.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card card-amber">
+        <h2>Pricing Configuration</h2>
+        <table class="data-table">
+          <thead><tr><th>Billing Duration</th><th>Example — Travel Services</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Monthly</strong></td><td>₹499</td><td>Shortest cycle — highest per-month rate</td></tr>
+            <tr><td><strong>Quarterly</strong></td><td>₹1,299</td><td>3 months bundled</td></tr>
+            <tr><td><strong>Half-Yearly</strong></td><td>₹2,499</td><td>6 months bundled</td></tr>
+            <tr><td><strong>Yearly</strong></td><td>₹4,999</td><td>Best value — lowest per-month rate</td></tr>
+          </tbody>
+        </table>
+        <div class="ok-box">Retailers see these pricing options when renewing from their panel. Always set all four durations to give retailers full flexibility.</div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-amber">
+        <h2>Manage Subscription — Flow Diagram</h2>
+        <div class="diagram-container" id="diagramContainerSubscription">
+          <div class="diagram-controls">
+            <button class="control-btn" onclick="openFullscreen('diagramSubscription')">⛶ Full Screen</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('subscription')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('subscription')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('subscription')">+</button>
+          </div>
+          <div class="zoom-level" id="zoomLevelSubscription">100%</div>
+          <div class="diagram-wrapper" id="diagramWrapperSubscription">
+            <div class="mermaid-output" id="diagramSubscription"><div class="mermaid-loading">Rendering diagram…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>Impact Reference</h2>
+        <table class="data-table">
+          <thead><tr><th>Action</th><th>Impact</th><th>Reversible?</th></tr></thead>
+          <tbody>
+            <tr><td>Deactivate subscription</td><td>All retailers lose access to all services under it</td><td>Yes — reactivate</td></tr>
+            <tr><td>Deactivate linked feature</td><td>That specific service is disabled for all retailers on this subscription</td><td>Yes — reactivate feature</td></tr>
+            <tr><td>Edit pricing</td><td>New pricing applies on next renewal cycle only</td><td>Yes — edit again</td></tr>
+            <tr><td>Link new feature</td><td>New service becomes available for assignment to retailers</td><td>Yes — deactivate link</td></tr>
+          </tbody>
+        </table>
+        <div class="warn-box"><strong>Best Practice:</strong> Always test subscription changes on a single retailer before applying platform-wide.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 4 — RETAILER ASSIGNMENT ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-retailer">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-green">
+        <h2>Manage Retailer — Purpose</h2>
+        <p><strong>Membership → Manage Retailer</strong> is where the configured subscription plan is formally assigned to a specific retailer. This is the bridge between admin configuration and retailer access.</p>
+        <div class="ok-box">
+          <strong>What happens on assignment:</strong> The retailer immediately gains access to all features linked in the assigned subscription. Their wallet is debited for the subscription fee based on the chosen billing cycle, and a "Subscription Charge" entry is created in the Charge Report.
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <h2>Step-by-Step — Retailer Assignment</h2>
+        <ul class="step-list">
+          <li>
+            <div class="step-num green">1</div>
+            <div class="step-content">
+              <strong>Navigate to Membership → Manage Retailer</strong>
+              <span>Locate the specific retailer account to configure from the retailer list.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">2</div>
+            <div class="step-content">
+              <strong>Select Subscription Plan</strong>
+              <span>Choose the configured subscription plan (created in Manage Subscription). Only plans with at least one linked feature can be assigned.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">3</div>
+            <div class="step-content">
+              <strong>Choose Billing Cycle</strong>
+              <span>Select Monthly, Quarterly, Half-Yearly, or Yearly. The corresponding charge from Manage Subscription pricing is applied.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">4</div>
+            <div class="step-content">
+              <strong>Confirm — Service Activates</strong>
+              <span>On submission: retailer wallet is debited, service expiry date is set, and the charge is logged in the Subscription Charge Report automatically.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card card-green">
+        <h2>What Gets Created Automatically</h2>
+        <table class="data-table">
+          <thead><tr><th>Item Created</th><th>Where to Verify</th></tr></thead>
+          <tbody>
+            <tr><td>Service access for retailer</td><td>Retailer panel → their service list</td></tr>
+            <tr><td>Service expiry date</td><td>Subscription Services → Renew Service (Active list)</td></tr>
+            <tr><td>Wallet debit entry</td><td>Wallet → Ledger / Wallet Report</td></tr>
+            <tr><td>Subscription Charge record</td><td>Report → Subscription Charge Report</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-green">
+        <h2>Retailer Assignment — Flow Diagram</h2>
+        <div class="diagram-container" id="diagramContainerRetailer">
+          <div class="diagram-controls">
+            <button class="control-btn" onclick="openFullscreen('diagramRetailer')">⛶ Full Screen</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('retailer')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('retailer')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('retailer')">+</button>
+          </div>
+          <div class="zoom-level" id="zoomLevelRetailer">100%</div>
+          <div class="diagram-wrapper" id="diagramWrapperRetailer">
+            <div class="mermaid-output" id="diagramRetailer"><div class="mermaid-loading">Rendering diagram…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <h2>Billing Cycle Example</h2>
+        <div class="flow-example">
+          <div class="flow-example-title">Assignment example — Travel Services, Monthly plan</div>
+          <div class="flow-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+            <div>Retailer assigned on: <strong>12 Jan 2026</strong></div>
+            <div>Billing cycle: <strong>Monthly (₹499)</strong></div>
+            <div>Wallet debited: <strong>₹499 on 12 Jan 2026</strong></div>
+            <div>Service expiry: <strong>12 Feb 2026</strong></div>
+            <div>Charge report entry: <strong>Service Type = Subscription Charge, DR = ₹499</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 5 — RENEW SERVICE ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-renew">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-purple">
+        <h2>Renew Service — Purpose</h2>
+        <p><strong>Subscription Services → Renew Service</strong> shows all services assigned to the retailer account. From here, the retailer can review expiry dates, extend active services, or renew expired ones to regain access.</p>
+        <div class="warn-box">
+          <strong>Important:</strong> Renew services before expiry wherever possible to avoid service interruption. Renewing after expiry means the retailer loses access for the gap between expiry and renewal.
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <h2>Active vs Inactive — How It Works</h2>
+        <table class="data-table">
+          <thead><tr><th>State</th><th>What It Means</th><th>How to Action</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green">Active</span></td><td>Service is within validity period</td><td>Extend from the Active list before expiry</td></tr>
+            <tr><td><span class="badge badge-red">Expired / Inactive</span></td><td>Service has passed its expiry date and retailer can no longer use it</td><td>Switch Status filter to Inactive → Renew from there</td></tr>
+          </tbody>
+        </table>
+        <div class="note-box">When a service expires, it <strong>automatically moves</strong> to the Inactive list. To see it, change the Status filter from Active to Inactive and search.</div>
+      </div>
+
+      <div class="card card-purple">
+        <h2>Critical Rule — Renewal Validity Calculation</h2>
+        <div class="danger-box">
+          <strong>Key Rule:</strong> Renewal validity always starts from the <strong>previous expiry date</strong>, not from the date the retailer performs the renewal. This is by design to maintain billing cycle continuity.
+        </div>
+        <div class="flow-example">
+          <div class="flow-example-title">Example — late renewal scenario</div>
+          <div class="flow-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+            <div>Service start date: <strong>12 Jan 2026</strong></div>
+            <div>Plan: <strong>Monthly</strong></div>
+            <div>Expiry date: <strong>12 Feb 2026</strong></div>
+            <div>Service becomes inactive after: <strong>12 Feb 2026</strong></div>
+            <div>Retailer renews on: <strong>24 Feb 2026</strong> (12 days after expiry)</div>
+            <div style="margin-top:6px;padding:8px 12px;background:#f5f0ff;border-radius:6px;border:1px solid #6941c6">
+              New validity period: <strong>12 Feb 2026 → 12 Mar 2026</strong><br>
+              <span style="font-size:.83rem;color:#6941c6">NOT 24 Feb → 24 Mar — renewal continues from last expiry date</span>
+            </div>
+          </div>
+        </div>
+        <div class="ok-box"><strong>Best Practice:</strong> Renew before expiry to avoid losing active days between the expiry date and the renewal date.</div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-purple">
+        <h2>Renew Service — Flow Diagram</h2>
+        <div class="diagram-container" id="diagramContainerRenew">
+          <div class="diagram-controls">
+            <button class="control-btn" onclick="openFullscreen('diagramRenew')">⛶ Full Screen</button>
+          </div>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('renew')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('renew')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('renew')">+</button>
+          </div>
+          <div class="zoom-level" id="zoomLevelRenew">100%</div>
+          <div class="diagram-wrapper" id="diagramWrapperRenew">
+            <div class="mermaid-output" id="diagramRenew"><div class="mermaid-loading">Rendering diagram…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <h2>What Retailer Can Do in This Module</h2>
+        <table class="data-table">
+          <thead><tr><th>Action</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>View assigned services</td><td>All services currently assigned to this retailer account</td></tr>
+            <tr><td>Check expiry dates</td><td>See when each service will stop if not renewed</td></tr>
+            <tr><td>View pricing by duration</td><td>Monthly / Quarterly / Half-Yearly / Yearly pricing shown during renewal</td></tr>
+            <tr><td>Extend active service</td><td>Add more time to a currently active service before it expires</td></tr>
+            <tr><td>Renew expired service</td><td>Switch to Inactive filter → renew to regain access</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 6 — CHARGE REPORT ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-report">
+  <div class="two-col">
+    <div class="col-left">
+      <div class="card card-blue">
+        <h2>Subscription Charge Report — Purpose</h2>
+        <p><strong>Report → Subscription Charge Report</strong> shows all subscription and service fee deductions applied to the retailer account. Entries appear when a service is activated or when the retailer renews a service.</p>
+        <div class="note-box">
+          <strong>Important:</strong> This report is specifically for subscription and service fee billing. Recharge, BBPS, and Travel transactions appear in their respective transaction reports — not here.
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Filters Available</h2>
+        <table class="data-table">
+          <thead><tr><th>Filter</th><th>How to Use</th></tr></thead>
+          <tbody>
+            <tr><td><strong>From Date</strong></td><td>Start of the date range. Use the service activation or renewal date.</td></tr>
+            <tr><td><strong>To Date</strong></td><td>End of date range. Align with the billing cycle or renewal period.</td></tr>
+            <tr><td><strong>User Name</strong></td><td>Select your retailer code or name to view charges for your account only.</td></tr>
+            <tr><td><strong>No. of Records</strong></td><td>Increase this if searching across a longer date range.</td></tr>
+            <tr><td><strong>Export to Excel</strong></td><td>Download the filtered report for reconciliation or sharing with support.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-blue">
+        <h2>How to Read a Subscription Charge Entry</h2>
+        <ul class="step-list">
+          <li>
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <strong>Set the date range</strong>
+              <span>Use From Date and To Date around the service activation or renewal date.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <strong>Confirm Service Type = "Subscription Charge"</strong>
+              <span>This confirms the entry is a subscription/service fee — not a transaction or recharge.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">3</div>
+            <div class="step-content">
+              <strong>Check the DR (Debit) column</strong>
+              <span>This is the primary field to verify. The amount here should match the billing plan selected during assignment or renewal.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num green">4</div>
+            <div class="step-content">
+              <strong>Read Remarks and Msg Remarks</strong>
+              <span>These fields describe what was charged and why — often include service name and plan context.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <strong>Note Transaction No for support</strong>
+              <span>If raising a query with support, always provide the Transaction No from this column for reference.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card card-blue">
+        <h2>Report Columns Explained</h2>
+        <table class="data-table">
+          <thead><tr><th>Column</th><th>Description</th><th>Primary Use</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Transaction No</strong></td><td>System transaction identifier for the deduction entry</td><td>Support reference</td></tr>
+            <tr><td><strong>UTR No</strong></td><td>Reference/UTR number if generated by workflow</td><td>Audit correlation</td></tr>
+            <tr><td><strong>Date</strong></td><td>Date the deduction entry was recorded</td><td>Date verification</td></tr>
+            <tr><td><strong>Time</strong></td><td>Exact time the entry was recorded</td><td>Timestamp audit</td></tr>
+            <tr><td><strong>Service Type</strong></td><td>For this module, shows as <span class="badge badge-blue">Subscription Charge</span></td><td>Entry type confirmation</td></tr>
+            <tr><td><strong>DR</strong></td><td>Debit amount deducted from the retailer account</td><td><strong>Primary amount to verify</strong></td></tr>
+            <tr><td><strong>Tran. Amt</strong></td><td>Transaction amount — typically matches DR for subscription records</td><td>Amount cross-check</td></tr>
+            <tr><td><strong>Remarks</strong></td><td>System narration — includes service name and plan context</td><td>Charge reason</td></tr>
+            <tr><td><strong>IP Address</strong></td><td>Source IP recorded for the action</td><td>Security and audit</td></tr>
+            <tr><td><strong>Msg Remarks</strong></td><td>Additional system message for reconciliation</td><td>Dispute support</td></tr>
+          </tbody>
+        </table>
+
+        <div class="ok-box"><strong>Cross-Verify Tip:</strong> Always check the same deduction in the <strong>Wallet Ledger</strong> to confirm the wallet balance was reduced by the same amount on the same date.</div>
+      </div>
+
+      <div class="card card-blue">
+        <h2>Related Sections for Cross-Verification</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <h5>Subscription Services → Renew Service</h5>
+            <p>Confirm whether the service is Active, Expired, or pending renewal. Verify the validity period matches the charge period.</p>
+          </div>
+          <div class="info-item">
+            <h5>Wallet → Ledger / Wallet Report</h5>
+            <p>Cross-check the wallet debit entry for the same date and amount to confirm the subscription fee was correctly deducted.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TAB 7 — FULL FLOW DIAGRAM ═══════════════════════════════ -->
+<div class="tab-panel" id="tab-fullflow">
+  <div class="card card-blue">
+    <h2>Complete End-to-End Subscription System Flow</h2>
+    <p>This diagram consolidates all three phases — Admin setup, Retailer assignment, and Retailer self-service — into a single comprehensive view covering every decision point and outcome.</p>
+    <div class="diagram-container tall" id="diagramContainerFull">
+      <div class="diagram-controls">
+        <button class="control-btn" onclick="openFullscreen('diagramFull')">⛶ Full Screen</button>
+      </div>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomOut('full')">−</button>
+        <button class="zoom-btn" onclick="resetZoom('full')">⟳</button>
+        <button class="zoom-btn" onclick="zoomIn('full')">+</button>
+      </div>
+      <div class="zoom-level" id="zoomLevelFull">100%</div>
+      <div class="diagram-wrapper" id="diagramWrapperFull">
+        <div class="mermaid-output" id="diagramFull"><div class="mermaid-loading">Rendering diagram…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-blue">
+    <h2>Key Design Principles of the Subscription System</h2>
+    <div class="info-grid">
+      <div class="info-item">
+        <h5>Sequential dependency chain</h5>
+        <p>Each step depends on the previous one. A service must be active in Manage Feature before it can be priced in Manage Subscription, and priced before it can be assigned to a retailer.</p>
+      </div>
+      <div class="info-item">
+        <h5>Platform-wide impact</h5>
+        <p>Changes to subscriptions or features affect all retailers mapped to them simultaneously — not just one. Always verify dependency before making changes.</p>
+      </div>
+      <div class="info-item">
+        <h5>Four billing cycles</h5>
+        <p>Every feature must have all four pricing durations configured — Monthly, Quarterly, Half-Yearly, and Yearly — to give retailers full renewal flexibility.</p>
+      </div>
+      <div class="info-item">
+        <h5>Expiry-based renewal validity</h5>
+        <p>Renewal validity always starts from the last expiry date, not the renewal date. This ensures billing cycle continuity even when renewal is done late.</p>
+      </div>
+      <div class="info-item">
+        <h5>Automatic inactive movement</h5>
+        <p>When a service expires, it automatically moves to the Inactive list. Retailers must switch the Status filter to Inactive to find and renew expired services.</p>
+      </div>
+      <div class="info-item">
+        <h5>Charge report as audit trail</h5>
+        <p>Every service activation and renewal creates a Subscription Charge entry in the Charge Report. This is the authoritative billing audit trail for all subscription fees.</p>
+      </div>
+      <div class="info-item">
+        <h5>Immutable after deactivation</h5>
+        <p>Deactivating a subscription or feature terminates access immediately. Reactivation restores access but does not backdate the downtime period for retailers.</p>
+      </div>
+      <div class="info-item">
+        <h5>Dual verification recommended</h5>
+        <p>Always cross-verify subscription charges between the Charge Report (DR column) and the Wallet Ledger to confirm correct deductions.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- FULLSCREEN OVERLAY -->
+<div id="fullscreenOverlay">
+  <div class="diagram-container">
+    <div class="diagram-controls">
+      <button class="control-btn close-fullscreen" onclick="closeFullscreen()">✕ Exit Fullscreen</button>
+    </div>
+    <div class="zoom-controls">
+      <button class="zoom-btn" onclick="zoomOut('fs')">−</button>
+      <button class="zoom-btn" onclick="resetZoom('fs')">⟳</button>
+      <button class="zoom-btn" onclick="zoomIn('fs')">+</button>
+    </div>
+    <div class="zoom-level" id="zoomLevelFs">100%</div>
+    <div class="diagram-wrapper" id="diagramWrapperFs">
+      <div class="mermaid-output" id="diagramFs"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Subscription System Process Documentation &nbsp;|&nbsp; System Administration Guide &nbsp;|&nbsp; Covers: Manage Feature → Manage Subscription → Retailer Assignment → Renew Service → Charge Report &nbsp;|&nbsp; Version 4.0</p>
+</footer>
+
+<script>
+const DIAGRAMS = {
+
+diagramOverview:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef admin    fill:#1a4080,color:#fff,stroke:#1a4080,stroke-width:2px
+  classDef amber    fill:#b54708,color:#fff,stroke:#b54708,stroke-width:2px
+  classDef green    fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px
+  classDef purple   fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+
+  S([START]):::start
+  S --> MF[Admin Console - Manage Feature]:::admin
+  MF --> ACT{Service Activated?}:::decision
+  ACT -->|No| INACTIVE[Service remains inactive - not visible in Manage Subscription]:::stop
+  ACT -->|Yes| MS[Admin Console - Manage Subscription]:::admin
+  MS --> LINK[Click Link New Feature]:::amber
+  LINK --> PRICE[Set Monthly / Quarterly / Half-Yearly / Yearly pricing]:::amber
+  PRICE --> SAVE[Save - Feature linked to subscription]:::amber
+  SAVE --> MR[Membership - Manage Retailer - Assign to Retailer]:::green
+  MR --> CYCLE[Choose Billing Cycle]:::green
+  CYCLE --> DEDUCT[Wallet Debited - Service Activated]:::green
+  DEDUCT --> CHARGE[Charge Entry Created in Report]:::green
+  DEDUCT --> EXPIRY[Expiry Date Set]:::green
+  EXPIRY --> CHECK{Service expired?}:::decision
+  CHECK -->|No - still active| EXTEND[Retailer extends from Active list]:::purple
+  CHECK -->|Yes - expired| INACTIVE2[Service moves to Inactive list automatically]:::stop
+  INACTIVE2 --> RENEW[Retailer switches filter to Inactive and renews]:::purple
+  RENEW --> VALIDITY[New validity from last expiry date - not renewal date]:::purple
+  EXTEND --> VERIFY[Verify billing in Subscription Charge Report]:::purple
+  VALIDITY --> VERIFY
+  VERIFY --> END([DONE]):::done`,
+
+diagramFeature:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef admin    fill:#1a4080,color:#fff,stroke:#1a4080,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef note     fill:#b54708,color:#fff,stroke:#b54708,stroke-width:2px
+
+  S([START - Admin opens Manage Feature]):::start
+  S --> LIST[View all services assigned to admin account - Active and Inactive]:::admin
+  LIST --> IDENTIFY[Identify services to activate for subscription use]:::admin
+  IDENTIFY --> TOGGLE{Toggle service to Active?}:::decision
+  TOGGLE -->|Skip / already active| ALREADY[Service stays as-is]:::admin
+  TOGGLE -->|Activate| ACTIVE[Service status changes to Active]:::done
+  ACTIVE --> VISIBLE[Service now visible in Manage Subscription feature dropdown]:::done
+  VISIBLE --> NEXT([NEXT - Configure pricing in Manage Subscription]):::done
+  ALREADY --> CHECK{Need to deactivate?}:::decision
+  CHECK -->|No| DONE([No change needed]):::done
+  CHECK -->|Yes - with caution| DEACT[Service deactivated - removed from Manage Subscription]:::stop
+  DEACT --> IMPACT[Warning: Retailers currently using this service are affected immediately]:::stop`,
+
+diagramSubscription:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef admin    fill:#b54708,color:#fff,stroke:#b54708,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef warn     fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px
+
+  S([START - Admin opens Manage Subscription]):::start
+  S --> LIST[View subscription plans - name, status, linked features]:::admin
+  LIST --> STATUS{Subscription Active?}:::decision
+  STATUS -->|No - activate first| ACTIVATE[Toggle subscription to Active]:::admin
+  ACTIVATE --> LINK
+  STATUS -->|Yes| LINK[Click Link Feature for this subscription]:::admin
+  LINK --> EMPTY{First-time? Feature list empty?}:::decision
+  EMPTY -->|Yes| PREREQ[Return to Manage Feature and activate services first]:::stop
+  EMPTY -->|No| DROPDOWN[Select feature from dropdown - only active features shown]:::admin
+  DROPDOWN --> SET[Set billing charges for all four durations]:::admin
+  SET --> MONTHLY[Monthly charge - e.g. Rs 499]:::admin
+  SET --> QUARTERLY[Quarterly charge - e.g. Rs 1299]:::admin
+  SET --> HALF[Half-Yearly charge - e.g. Rs 2499]:::admin
+  SET --> YEARLY[Yearly charge - e.g. Rs 4999]:::admin
+  MONTHLY --> SAVE[Save - feature linked with pricing]:::done
+  QUARTERLY --> SAVE
+  HALF --> SAVE
+  YEARLY --> SAVE
+  SAVE --> REVIEW[Review linked features list under subscription]:::done
+  REVIEW --> NEXT([NEXT - Assign to retailers in Membership - Manage Retailer]):::done`,
+
+diagramRetailer:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef green    fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef auto     fill:#1a4080,color:#fff,stroke:#1a4080,stroke-width:2px
+
+  S([START - Admin opens Membership - Manage Retailer]):::start
+  S --> SELECT[Locate retailer account from the retailer list]:::green
+  SELECT --> PLAN[Select configured subscription plan]:::green
+  PLAN --> VALID{Plan has linked features?}:::decision
+  VALID -->|No| PREREQ[Return to Manage Subscription - link features first]:::stop
+  VALID -->|Yes| CYCLE[Choose billing cycle - Monthly / Quarterly / Half-Yearly / Yearly]:::green
+  CYCLE --> CONFIRM[Confirm and submit]:::green
+  CONFIRM --> DEBIT[Retailer wallet debited for subscription fee]:::auto
+  CONFIRM --> ACCESS[Retailer gains access to all linked services]:::auto
+  CONFIRM --> EXPIRY[Service expiry date set based on billing cycle]:::auto
+  CONFIRM --> CHARGEENTRY[Subscription Charge entry created in Charge Report]:::auto
+  DEBIT --> DONE([DONE - Retailer service is now active]):::done
+  ACCESS --> DONE
+  EXPIRY --> DONE
+  CHARGEENTRY --> DONE`,
+
+diagramRenew:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef purple   fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef note     fill:#b54708,color:#fff,stroke:#b54708,stroke-width:2px
+
+  S([START - Retailer opens Subscription Services - Renew Service]):::start
+  S --> VIEW[View assigned services list - expiry dates visible]:::purple
+  VIEW --> STATUS{Service status?}:::decision
+  STATUS -->|Active - within validity| ACTIVE[Service in Active list]:::purple
+  STATUS -->|Expired - past expiry| EXPIRED[Service has moved to Inactive list automatically]:::stop
+  ACTIVE --> EXTEND_Q{Extend before expiry?}:::decision
+  EXTEND_Q -->|Yes| DURATION[Select renewal duration - Monthly / Quarterly / Half-Yearly / Yearly]:::purple
+  EXTEND_Q -->|No - wait until expiry| WAIT[Service will expire and move to Inactive list]:::note
+  WAIT --> EXPIRED
+  EXPIRED --> FILTER[Switch Status filter from Active to Inactive]:::purple
+  FILTER --> FIND[Locate expired service in Inactive list]:::purple
+  FIND --> DURATION
+  DURATION --> PRICE[System shows pricing for selected duration]:::purple
+  PRICE --> CONFIRM[Confirm renewal]:::purple
+  CONFIRM --> VALIDITY[New validity calculated from LAST EXPIRY DATE - not today]:::note
+  VALIDITY --> ACTIVE2[Service moves back to Active list]:::done
+  ACTIVE2 --> REPORT[Charge entry created in Subscription Charge Report]:::done
+  REPORT --> END([DONE - Service renewed and active]):::done`,
+
+diagramFull:`flowchart TD
+  classDef start    fill:#0f2744,color:#fff,stroke:#0f2744,stroke-width:2px
+  classDef admin    fill:#1a4080,color:#fff,stroke:#1a4080,stroke-width:2px
+  classDef amber    fill:#b54708,color:#fff,stroke:#b54708,stroke-width:2px
+  classDef green    fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px
+  classDef purple   fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px
+  classDef stop     fill:#c0392b,color:#fff,stroke:#c0392b,stroke-width:2px
+  classDef done     fill:#1a9e6e,color:#fff,stroke:#1a9e6e,stroke-width:2px
+  classDef decision fill:#d4380d,color:#fff,stroke:#d4380d,stroke-width:2px
+  classDef auto     fill:#2980b9,color:#fff,stroke:#2980b9,stroke-width:2px
+  classDef note     fill:#7f8c8d,color:#fff,stroke:#7f8c8d,stroke-width:2px
+
+  START([START - Subscription System Setup]):::start
+
+  START --> PHASE1_TITLE[PHASE 1 - Admin Setup]:::note
+  PHASE1_TITLE --> MF[Admin Console - Manage Feature - View all services]:::admin
+  MF --> ACT{Activate required services?}:::decision
+  ACT -->|Service stays inactive| INACTIVE_SVC[Service not visible in Manage Subscription]:::stop
+  ACT -->|Activate| SVC_ACTIVE[Service status = Active]:::admin
+  SVC_ACTIVE --> MS[Admin Console - Manage Subscription]:::admin
+  MS --> SUB_STATUS{Subscription Active?}:::decision
+  SUB_STATUS -->|No| ACTIVATE_SUB[Toggle subscription to Active]:::amber
+  ACTIVATE_SUB --> LINK_FEAT
+  SUB_STATUS -->|Yes| LINK_FEAT[Click Link New Feature]:::amber
+  LINK_FEAT --> FEAT_DROPDOWN[Select feature from dropdown - only active features appear]:::amber
+  FEAT_DROPDOWN --> PRICING[Set all four billing charges - Monthly / Quarterly / Half-Yearly / Yearly]:::amber
+  PRICING --> FEAT_SAVED[Feature linked with pricing - appears under subscription]:::amber
+
+  FEAT_SAVED --> PHASE2_TITLE[PHASE 2 - Retailer Assignment]:::note
+  PHASE2_TITLE --> MR[Membership - Manage Retailer - Select retailer]:::green
+  MR --> BILLING[Choose billing cycle - Monthly / Quarterly / Half-Yearly / Yearly]:::green
+  BILLING --> SUBMIT[Confirm and submit assignment]:::green
+  SUBMIT --> WALLET[Retailer wallet debited for subscription fee]:::auto
+  SUBMIT --> SVC_ON[Retailer gains access to linked services]:::auto
+  SUBMIT --> EXPIRY_SET[Service expiry date set by system]:::auto
+  SUBMIT --> CHARGE_LOG[Subscription Charge entry created in Charge Report]:::auto
+
+  EXPIRY_SET --> PHASE3_TITLE[PHASE 3 - Retailer Self-Service]:::note
+  PHASE3_TITLE --> RENEW_MOD[Subscription Services - Renew Service]:::purple
+  RENEW_MOD --> SVC_STATE{Service state?}:::decision
+  SVC_STATE -->|Active - within expiry| EXTEND[Extend from Active list - choose new duration]:::purple
+  SVC_STATE -->|Expired - past expiry| AUTO_INACTIVE[Service auto-moved to Inactive list]:::stop
+  AUTO_INACTIVE --> FILTER[Retailer switches filter to Inactive]:::purple
+  FILTER --> RENEW_INACTIVE[Renew from Inactive list]:::purple
+  EXTEND --> CALC[New validity = from last expiry date - NOT today]:::amber
+  RENEW_INACTIVE --> CALC
+  CALC --> BACK_ACTIVE[Service restored to Active list]:::purple
+  BACK_ACTIVE --> VERIFY[Verify via Subscription Charge Report - check DR column]:::purple
+  VERIFY --> CROSSCHECK[Cross-check with Wallet Ledger - same date and amount]:::purple
+  CROSSCHECK --> END([DONE - Retailer fully operational]):::done`
+
+};
+
+mermaid.initialize({
+  startOnLoad:false,
+  theme:'default',
+  securityLevel:'loose',
+  flowchart:{useMaxWidth:false,htmlLabels:true,curve:'basis'}
+});
+
+async function renderDiagram(id, source){
+  const el = document.getElementById(id);
+  if(!el) return;
+  try{
+    const {svg} = await mermaid.render('svg_'+id+'_'+Date.now(), source);
+    el.innerHTML = svg;
+    const s = el.querySelector('svg');
+    if(s){s.style.maxWidth='1200px';s.style.maxHeight='1200px';s.style.transformOrigin='0 0';}
+  }catch(e){
+    el.innerHTML='<div style="color:red;padding:20px">Diagram error: '+e.message+'</div>';
+    console.error(id, e);
+  }
+}
+
+async function renderAll(){
+  for(const [id,src] of Object.entries(DIAGRAMS)) await renderDiagram(id,src);
+}
+
+/* ── TABS ── */
+function showTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const names=['overview','feature','subscription','retailer','renew','report','fullflow'];
+  const idx=names.indexOf(name);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+}
+
+/* ── ZOOM ── */
+const scaleMap={};
+function getScale(k){return scaleMap[k]||1}
+function setScale(k,v){scaleMap[k]=Math.min(4,Math.max(0.2,v))}
+
+const wrapMap={
+  overview:'diagramWrapperOverview',
+  feature:'diagramWrapperFeature',
+  subscription:'diagramWrapperSubscription',
+  retailer:'diagramWrapperRetailer',
+  renew:'diagramWrapperRenew',
+  full:'diagramWrapperFull',
+  fs:'diagramWrapperFs'
+};
+const elMap={
+  overview:'diagramOverview',
+  feature:'diagramFeature',
+  subscription:'diagramSubscription',
+  retailer:'diagramRetailer',
+  renew:'diagramRenew',
+  full:'diagramFull',
+  fs:'diagramFs'
+};
+const lvlMap={
+  overview:'zoomLevelOverview',
+  feature:'zoomLevelFeature',
+  subscription:'zoomLevelSubscription',
+  retailer:'zoomLevelRetailer',
+  renew:'zoomLevelRenew',
+  full:'zoomLevelFull',
+  fs:'zoomLevelFs'
+};
+
+function applyZoom(k){
+  const s=getScale(k);
+  const el=document.getElementById(elMap[k]);
+  const lv=document.getElementById(lvlMap[k]);
+  if(!el) return;
+  const svg=el.querySelector('svg')||el;
+  svg.style.transformOrigin='0 0';
+  svg.style.transform=`scale(${s})`;
+  if(lv) lv.textContent=Math.round(s*100)+'%';
+}
+function zoomIn(k){setScale(k,getScale(k)+0.2);applyZoom(k)}
+function zoomOut(k){setScale(k,getScale(k)-0.2);applyZoom(k)}
+function resetZoom(k){
+  setScale(k,1);applyZoom(k);
+  const w=document.getElementById(wrapMap[k]);
+  if(w){w.scrollLeft=0;w.scrollTop=0}
+}
+
+/* ── DRAG ── */
+let drag={active:false,key:null,sx:0,sy:0,sl:0,st:0};
+
+function setupDrag(k){
+  const w=document.getElementById(wrapMap[k]);
+  if(!w||w._ready) return;
+  w._ready=true;
+  w.addEventListener('mousedown',e=>{
+    if(e.target.closest('button')) return;
+    drag={active:true,key:k,sx:e.clientX,sy:e.clientY,sl:w.scrollLeft,st:w.scrollTop};
+    w.classList.add('grabbing');
+  });
+  w.addEventListener('wheel',e=>{
+    if(e.ctrlKey){e.preventDefault();e.deltaY<0?zoomIn(k):zoomOut(k);}
+  },{passive:false});
+  w.addEventListener('dblclick',e=>{
+    e.preventDefault();getScale(k)<2?zoomIn(k):resetZoom(k);
+  });
+}
+
+document.addEventListener('mousemove',e=>{
+  if(!drag.active) return;
+  const w=document.getElementById(wrapMap[drag.key]);
+  if(w){w.scrollLeft=drag.sl-(e.clientX-drag.sx);w.scrollTop=drag.st-(e.clientY-drag.sy);}
+});
+document.addEventListener('mouseup',()=>{
+  if(!drag.active) return;
+  const w=document.getElementById(wrapMap[drag.key]);
+  if(w) w.classList.remove('grabbing');
+  drag.active=false;
+});
+
+/* ── FULLSCREEN ── */
+let fsSourceId=null;
+async function openFullscreen(sourceId){
+  fsSourceId=sourceId;
+  const overlay=document.getElementById('fullscreenOverlay');
+  overlay.classList.add('active');
+  document.body.style.overflow='hidden';
+  setScale('fs',1);
+  setupDrag('fs');
+  const fsEl=document.getElementById('diagramFs');
+  fsEl.innerHTML='<div class="mermaid-loading">Rendering…</div>';
+  const src=DIAGRAMS[sourceId];
+  if(!src) return;
+  try{
+    const {svg}=await mermaid.render('svg_fs_'+Date.now(),src);
+    fsEl.innerHTML=svg;
+    const s=fsEl.querySelector('svg');
+    if(s){s.style.maxWidth='1600px';s.style.maxHeight='1600px';s.style.transformOrigin='0 0';}
+  }catch(e){fsEl.innerHTML='<div style="color:red;padding:20px">'+e.message+'</div>';}
+}
+function closeFullscreen(){
+  document.getElementById('fullscreenOverlay').classList.remove('active');
+  document.body.style.overflow='auto';
+}
+document.addEventListener('keydown',e=>{
+  const fs=document.getElementById('fullscreenOverlay').classList.contains('active');
+  if(e.key==='Escape'&&fs){closeFullscreen();return;}
+  if(e.ctrlKey&&fs){
+    if(e.key==='='||e.key==='+'){e.preventDefault();zoomIn('fs');}
+    else if(e.key==='-'){e.preventDefault();zoomOut('fs');}
+    else if(e.key==='0'){e.preventDefault();resetZoom('fs');}
+  }
+});
+document.getElementById('fullscreenOverlay').addEventListener('mousedown',e=>{
+  if(e.target===document.getElementById('fullscreenOverlay')) closeFullscreen();
+});
+
+window.showTab=showTab;
+window.zoomIn=zoomIn;
+window.zoomOut=zoomOut;
+window.resetZoom=resetZoom;
+window.openFullscreen=openFullscreen;
+window.closeFullscreen=closeFullscreen;
+
+window.addEventListener('load',()=>{
+  Object.keys(wrapMap).forEach(k=>setupDrag(k));
+  renderAll();
+});
+</script>
+</body>
+</html>
